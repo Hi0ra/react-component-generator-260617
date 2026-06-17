@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
   isLoading: boolean;
+  promptHistory?: string[];
 }
 
 const EXAMPLES = [
@@ -14,7 +15,9 @@ const EXAMPLES = [
   '테이블 행 상세보기 패널. 선택한 고객의 기본 정보와 최근 활동 표시',
 ];
 
-export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
+const MAX_VISIBLE_HISTORY = 6;
+
+export function PromptInput({ onGenerate, isLoading, promptHistory = [] }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -24,9 +27,11 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
     }
   };
 
-  const handleExampleClick = (example: string) => {
-    setPrompt(example);
+  const handleChipClick = (text: string) => {
+    setPrompt(text);
   };
+
+  const recentPrompts = promptHistory.slice(0, MAX_VISIBLE_HISTORY);
 
   return (
     <div className="prompt-section">
@@ -59,13 +64,31 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           )}
         </button>
       </form>
+
+      {recentPrompts.length > 0 && (
+        <div className="prompt-history">
+          <span className="examples-label">최근 프롬프트</span>
+          {recentPrompts.map((p) => (
+            <button
+              key={p}
+              className="history-chip"
+              onClick={() => handleChipClick(p)}
+              type="button"
+              title={p}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="prompt-examples">
         <span className="examples-label">예시 프롬프트</span>
         {EXAMPLES.map((example) => (
           <button
             key={example}
             className="example-chip"
-            onClick={() => handleExampleClick(example)}
+            onClick={() => handleChipClick(example)}
             type="button"
           >
             {example}

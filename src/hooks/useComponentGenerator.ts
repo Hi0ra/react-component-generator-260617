@@ -1,17 +1,39 @@
 import { useState, useCallback } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
+import { useLocalStorage } from './useLocalStorage';
+
+type StoredComponent = Omit<GeneratedComponent, 'createdAt'> & { createdAt: string };
+
+function reviveComponents(raw: unknown): GeneratedComponent[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as StoredComponent[]).map((c) => ({
+    ...c,
+    createdAt: new Date(c.createdAt),
+  }));
+}
+
+const MAX_HISTORY = 20;
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
   isLoading: boolean;
   error: string | null;
+  promptHistory: string[];
   generate: (prompt: string, apiKey: string | undefined, provider: Provider) => Promise<void>;
   removeComponent: (id: string) => void;
   clearAll: () => void;
 }
 
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useLocalStorage<GeneratedComponent[]>(
+    'rcg:components',
+    [],
+    reviveComponents,
+  );
+  const [promptHistory, setPromptHistory] = useLocalStorage<string[]>(
+    'rcg:promptHistory',
+    [],
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,21 +62,25 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
       };
 
       setComponents((prev) => [newComponent, ...prev]);
+      setPromptHistory((prev) => {
+        const deduped = [prompt, ...prev.filter((p) => p !== prompt)];
+        return deduped.slice(0, MAX_HISTORY);
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
       setError(message);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setComponents, setPromptHistory]);
 
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [setComponents]);
 
   const clearAll = useCallback(() => {
     setComponents([]);
-  }, []);
+  }, [setComponents]);
 
-  return { components, isLoading, error, generate, removeComponent, clearAll };
+  return { components, isLoading, error, promptHistory, generate, removeComponent, clearAll };
 }

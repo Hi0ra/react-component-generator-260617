@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "agents-md": {
+      "source": "devbrother2024/skills",
+      "sourceType": "github",
+      "skillPath": "agents-md/SKILL.md",
+      "computedHash": "937d558f2a9ae1b80800b1b89668188693c360c45ffd49b493682bbfc6b6d3fd"
+    }
+  }
+}
