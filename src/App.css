@@ -324,6 +324,40 @@
   gap: 8px;
 }
 
+.prompt-history {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.history-chip {
+  height: 36px;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.history-chip:hover {
+  background: var(--surface-muted);
+  border-color: #94a3b8;
+  color: var(--text);
+}
+
 .prompt-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -592,6 +626,38 @@
   font-weight: 750;
 }
 
+.viewport-toolbar {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-viewport {
+  height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.btn-viewport:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.btn-viewport--active {
+  background: var(--primary-soft);
+  border-color: #ddd6fe;
+  color: var(--primary);
+}
+
 .preview-content {
   padding: 18px;
   background: #ffffff;
@@ -600,7 +666,7 @@
 .preview-render {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   min-height: 320px;
   padding: 34px;
   background-color: #f8fafc;
@@ -610,6 +676,21 @@
   background-size: 28px 28px;
   border: 1px solid var(--line);
   border-radius: 8px;
+  overflow-x: auto;
+}
+
+.preview-viewport {
+  min-height: 252px;
+  transition: width 0.22s ease;
+}
+
+.preview-viewport--framed {
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  padding: 16px;
+  overflow: hidden;
 }
 
 .preview-error {
